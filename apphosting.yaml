@@ -1,0 +1,7 @@
+runConfig:
+  minInstances: 0
+  maxInstances: 3
+env:
+  - variable: ROUTES_KEY
+    secret: ROUTES_KEY
+    availability: [RUNTIME]

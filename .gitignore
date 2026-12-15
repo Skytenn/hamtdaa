@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.firebase/
+.firebaserc
+*.log
+*.tsbuildinfo
+*.pem
+*.key
+*serviceAccount*.json
+review/
+coverage/
+test-results/
+playwright-report/

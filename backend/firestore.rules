@@ -1,0 +1,25 @@
+// users/{uid}: name, phone, blocked[], disabled, current. drivers/{uid}: private car and review data.
+// rides and requests: server-owned routes, state, membership and PIN. reports: private complaint.
+// conversations/{request}: members [driver, passenger], expires (epoch ms), open.
+// messages/{auto}: immutable uid, text and at (epoch ms). Only backend can write any field.
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function active(uid) {
+   return get(/databases/$(database)/documents/users/$(uid)).data.disabled == false;
+  }
+  function canChat(id) {
+   let c = get(/databases/$(database)/documents/conversations/$(id)).data;
+   let a = c.members[0];
+   let b = c.members[1];
+   return request.auth.uid in c.members && c.open && request.time.toMillis() < c.expires
+    && active(a) && active(b)
+    && !(b in get(/databases/$(database)/documents/users/$(a)).data.blocked)
+    && !(a in get(/databases/$(database)/documents/users/$(b)).data.blocked);
+  }
+  match /conversations/{id}/messages/{mid} {
+   allow read: if request.auth != null && canChat(id);
+  }
+  // All creates, updates, deletes and other reads implicitly denied.
+ }
+}
